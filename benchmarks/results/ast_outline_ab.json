@@ -1,0 +1,68 @@
+[
+  {
+    "target_file": "glm_harness/tools.py",
+    "total_lines": 433,
+    "target_symbol": "_resolve_sandbox_path",
+    "mode": "No AST (read_file scan)",
+    "steps_used": 3,
+    "prompt_tokens": 5780,
+    "offloaded_count": 0,
+    "compactions_count": 0,
+    "passed": true
+  },
+  {
+    "target_file": "glm_harness/tools.py",
+    "total_lines": 433,
+    "target_symbol": "_resolve_sandbox_path",
+    "mode": "With AST (get_py_outline)",
+    "steps_used": 3,
+    "prompt_tokens": 1389,
+    "offloaded_count": 0,
+    "compactions_count": 0,
+    "passed": true
+  },
+  {
+    "target_file": "glm_harness/harness.py",
+    "total_lines": 480,
+    "target_symbol": "run",
+    "mode": "No AST (read_file scan)",
+    "steps_used": 3,
+    "prompt_tokens": 5688,
+    "offloaded_count": 0,
+    "compactions_count": 0,
+    "passed": true
+  },
+  {
+    "target_file": "glm_harness/harness.py",
+    "total_lines": 480,
+    "target_symbol": "run",
+    "mode": "With AST (get_py_outline)",
+    "steps_used": 3,
+    "prompt_tokens": 2412,
+    "offloaded_count": 0,
+    "compactions_count": 0,
+    "passed": true
+  },
+  {
+    "target_file": "benchmarks/run_eval.py",
+    "total_lines": 824,
+    "target_symbol": "main",
+    "mode": "No AST (read_file scan)",
+    "steps_used": 7,
+    "prompt_tokens": 23219,
+    "offloaded_count": 3,
+    "compactions_count": 1,
+    "passed": true
+  },
+  {
+    "target_file": "benchmarks/run_eval.py",
+    "total_lines": 824,
+    "target_symbol": "main",
+    "mode": "With AST (get_py_outline)",
+    "steps_used": 3,
+    "prompt_tokens": 2287,
+    "offloaded_count": 0,
+    "compactions_count": 0,
+    "passed": true
+  }
+]

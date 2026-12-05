@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLM-Harness 交互式架构推演与默画自测器</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --code-fg: #1e293b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --amber: #d97706;
+      --red: #dc2626;
+      --green: #059669;
+      --tint-blue: #eff6ff;
+      --tint-purple: #f5f3ff;
+      --tint-amber: #fffbeb;
+      --tint-red: #fef2f2;
+      --tint-green: #ecfdf5;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --border-soft: #1f2937;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --code-fg: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --blue: #60a5fa;
+      --purple: #a78bfa;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --green: #34d399;
+      --tint-blue: #172554;
+      --tint-purple: #2e1065;
+      --tint-amber: #451a03;
+      --tint-red: #450a0a;
+      --tint-green: #064e3b;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .header {
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title-row h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .tag-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    button.btn-ghost {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    button.btn-sm {
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .scenario-bar {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scenario-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scenario-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .step-badge {
+      font-family: Consolas, "Courier New", monospace;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-btn {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-panel {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .svg-toolbar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .svg-viewport {
+      overflow: auto;
+      padding: 12px;
+      background: var(--surface-alt);
+      max-height: 780px;
+    }
+
+    #svgScaleWrap {
+      width: 100%;
+      transition: width 0.15s ease;
+    }
+
+    #flowSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-pad {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .module-badge {
+      display: inline-block;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .detail-title {
+      margin: 6px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .detail-summary {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .bullets {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .invariant-box {
+      border-radius: 8px;
+      padding: 11px 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .invariant-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .snapshot-pre {
+      margin: 0;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      color: var(--code-fg);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    details.qa-item {
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      padding: 10px 12px;
+    }
+
+    details.qa-item summary {
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    details.qa-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.qa-item p {
+      margin: 8px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Comparison table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    table.cmp-table th,
+    table.cmp-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+      line-height: 1.6;
+    }
+
+    table.cmp-table th {
+      font-weight: 700;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .tip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .tip-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tip-card {
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .tip-card h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tip-card p {
+      margin: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* SVG styles */
+    .node-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .node-group:hover .node-rect {
+      stroke-width: 2.8;
+    }
+    .node-dimmed {
+      opacity: 0.24;
+    }
+    .edge-path {
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+    .edge-dimmed {
+      opacity: 0.16;
+    }
+    .edge-active {
+      stroke-width: 3.2 !important;
+      opacity: 1 !important;
+      stroke-dasharray: 8 5;
+      animation: flowDash 0.9s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -26; }
+    }
+    .node-pulse .node-rect {
+      stroke-width: 3.4;
+      filter: drop-shadow(0 0 7px rgba(37, 99, 235, 0.45));
+    }
+    .tint-blue { fill: var(--tint-blue); stroke: var(--blue); }
+    .tint-purple { fill: var(--tint-purple); stroke: var(--purple); }
+    .tint-amber { fill: var(--tint-amber); stroke: var(--amber); }
+    .tint-red { fill: var(--tint-red); stroke: var(--red); }
+    .tint-green { fill: var(--tint-green); stroke: var(--green); }
+    .pill-bg { fill: var(--surface); stroke: var(--border); }
+    .mono { font-family: Consolas, "Courier New", monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="card header">
+      <div>
+        <div class="title-row">
+          <h1>GLM-Harness 交互式数据流推演器</h1>
+          <span class="tag-pill">Step 2.8 &amp; 2.9 专攻版</span>
+          <span class="tag-pill">完全离线可用</span>
+        </div>
+        <p class="subtitle">
+          左侧只看极简主干，点击任意节点看源码行号与面试追问；选择场景可逐步看数据流动，也可开启“遮罩默背模式”白纸自测。
+        </p>
+      </div>
+      <div class="btn-group">
+        <button id="tabFlowBtn" class="btn-primary">架构图与推演</button>
+        <button id="tabCompareBtn">Step 2.9: Session / Memory / RAG</button>
+        <button id="quizToggleBtn">开启遮罩默背模式</button>
+        <button id="themeToggleBtn">切换深色主题</button>
+      </div>
+    </header>
+
+    <!-- View 1: Interactive Flow -->
+    <section id="flowSection" style="display: flex; flex-direction: column; gap: 12px;">
+      <!-- Scenario Bar -->
+      <div class="card scenario-bar">
+        <div class="scenario-top">
+          <div class="btn-group">
+            <span class="scenario-label">按场景分步推演:</span>
+            <div id="scenarioButtons" class="btn-group"></div>
+          </div>
+          <div class="btn-group">
+            <button id="prevStepBtn" class="btn-sm">上一步</button>
+            <button id="playStepBtn" class="btn-sm btn-primary">自动播放</button>
+            <button id="nextStepBtn" class="btn-sm">下一步</button>
+            <button id="clearScenarioBtn" class="btn-sm btn-ghost">看全图</button>
+          </div>
+        </div>
+        <div id="scenarioProgressBar" class="progress-bar hidden">
+          <div class="btn-group">
+            <span id="stepBadge" class="step-badge">Step 1/1</span>
+            <span id="stepNarration" style="font-weight: 600;"></span>
+          </div>
+          <div id="stepDots" class="dots"></div>
+        </div>
+      </div>
+
+      <!-- Two Columns -->
+      <div class="workspace">
+        <!-- Left SVG Panel -->
+        <div class="card svg-panel">
+          <div class="svg-toolbar">
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot" style="background: var(--blue);"></span>主控</span>
+              <span class="legend-item"><span class="legend-dot" style="background: var(--purple);"></span>记忆/压缩</span>
+              <span class="legend-item"><span class="legend-dot" style="background: var(--amber);"></span>护栏/自愈</span>
+              <span class="legend-item"><span class="legend-dot" style="background: var(--red);"></span>挂起/熔断</span>
+              <span class="legend-item"><span class="legend-dot" style="background: var(--green);"></span>收敛结束</span>
+            </div>
+            <div class="btn-group">
+              <button id="zoomOutBtn" class="btn-sm" title="缩小">-</button>
+              <span id="zoomLabel" class="mono" style="font-size: 12px; color: var(--muted); min-width: 38px; text-align: center;">100%</span>
+              <button id="zoomInBtn" class="btn-sm" title="放大">+</button>
+              <button id="zoomResetBtn" class="btn-sm btn-ghost">重置</button>
+            </div>
+          </div>
+
+          <div id="svgViewport" class="svg-viewport">
+            <div id="svgScaleWrap">
+              <svg id="flowSvg" viewBox="0 0 905 990" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arr-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+                  </marker>
+                  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--blue)" />
+                  </marker>
+                  <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--purple)" />
+                  </marker>
+                  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)" />
+                  </marker>
+                  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--red)" />
+                  </marker>
+                  <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--green)" />
+                  </marker>
+                </defs>
+
+                <text x="26" y="22" font-size="12" font-weight="700" fill="var(--muted)">↑ 回流通道</text>
+                <text x="235" y="22" font-size="12" font-weight="700" fill="var(--blue)">↓ 主执行链路 (点击任意框查看详情)</text>
+                <text x="580" y="22" font-size="12" font-weight="700" fill="var(--muted)">→ 旁路能力 / 异常出口</text>
+
+                <g id="edgesLayer"></g>
+                <g id="nodesLayer"></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Inspector -->
+        <aside class="inspector">
+          <div class="card panel-pad">
+            <div class="detail-head">
+              <div>
+                <span id="detailModuleBadge" class="module-badge">harness.py</span>
+                <h2 id="detailTitle" class="detail-title">点击左侧任意节点查看详情</h2>
+              </div>
+              <button id="revealSingleBtn" class="btn-primary btn-sm hidden">揭晓此节点</button>
+            </div>
+
+            <p id="detailSummary" class="detail-summary"></p>
+
+            <div>
+              <div class="section-kicker">核心设计要点</div>
+              <ul id="detailBullets" class="bullets"></ul>
+            </div>
+
+            <div id="detailInvariantBox" class="invariant-box">
+              <div class="invariant-title">关键工程不变量</div>
+              <div id="detailInvariant"></div>
+            </div>
+          </div>
+
+          <div id="liveStateCard" class="card panel-pad hidden">
+            <div class="detail-head" style="align-items: center;">
+              <span style="font-size: 12.5px; font-weight: 700;">当前推演步骤的运行时快照</span>
+              <span id="liveStatusPill" class="tag-pill mono">RUNNING</span>
+            </div>
+            <pre id="liveStatePre" class="snapshot-pre"></pre>
+          </div>
+
+          <div class="card panel-pad">
+            <div class="detail-head" style="align-items: center;">
+              <span style="font-size: 12.5px; font-weight: 700;">本节点面试高频追问 (先自己想再展开)</span>
+              <span style="font-size: 12px; color: var(--muted);">点击展开</span>
+            </div>
+            <div id="detailQaList" class="qa-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- View 2: Step 2.9 Comparison -->
+    <section id="compareSection" class="hidden">
+      <div class="card panel-pad" style="padding: 20px; gap: 16px;">
+        <div>
+          <h2 style="margin: 0; font-size: 17px;">Step 2.9 必考高频对比: Session vs Memory vs RAG</h2>
+          <p class="subtitle" style="margin-top: 4px;">面试官问“Agent 里的记忆和 RAG 有什么区别”时，按这五个维度答，逻辑非常清晰。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th style="color: var(--muted); width: 14%;">对比维度</th>
+                <th style="color: var(--blue); width: 28%;">Session (会话工作记忆)</th>
+                <th style="color: var(--purple); width: 29%;">Memory (长期跨会话记忆)</th>
+                <th style="color: var(--green); width: 29%;">RAG (外部知识检索)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight: 700; color: var(--muted);">生命周期</td>
+                <td>单次任务 / 单次会话级（结束后归档，支持 <span class="mono">--resume</span> 恢复）</td>
+                <td>跨会话长期持久化（随用户/项目持续演进、覆盖更新）</td>
+                <td>独立于对话的静态或准静态外部知识库</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--muted);">存放内容</td>
+                <td>当前 <span class="mono">messages</span> 对话流、工具返回、Stage-2 摘要、挂起断点</td>
+                <td>提炼后的规范与偏好（如“复利公式标准”“测试命令”）</td>
+                <td>海量文档、Wiki、整座代码库切片、API 手册</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--muted);">装配与读取方式</td>
+                <td>按序放进 <span class="mono">messages</span>，超预算走 Stage-1 落盘 + Stage-2 原子块压缩</td>
+                <td>启动时按 <span class="mono">slot_key</span> 消解冲突 + 30 天半衰期衰减召回，注入 System Prompt</td>
+                <td>按需触发：向量/BM25 检索，或由 Agent 主动调用 <span class="mono">search_text</span> / <span class="mono">read_file</span> 拉取</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--muted);">本项目对应模块</td>
+                <td class="mono">harness.py + context.py</td>
+                <td class="mono">memory.py (LongTermMemory)</td>
+                <td class="mono">tools.py (search_text / read_file)</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--muted);">最大工程痛点</td>
+                <td>Token 溢出、破坏 <span class="mono">tool_call_id</span> 配对报 400、KV Cache 失效</td>
+                <td>新旧事实冲突、过期高相似记忆污染当前推理</td>
+                <td>切片破坏语义边界、召回噪音过多撑爆上下文</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tip-grid">
+          <div class="tip-card">
+            <h3 style="color: var(--blue);">一句话区分记忆口诀</h3>
+            <p>Session 是“桌面上的草稿纸”（当前正在干的事），Memory 是“贴在墙上的便签条”（跨任务的习惯与新旧规则），RAG 是“身后的图书馆”（需要时再去查的资料）。</p>
+          </div>
+          <div class="tip-card">
+            <h3 style="color: var(--purple);">为什么 Memory 要特别强调冲突消解？</h3>
+            <p>知识库（RAG）相对稳定，但项目规范与用户偏好会随时间推翻旧结论。如果不做 <span class="mono">slot_key</span> 软覆盖和时间衰减，旧规范会因为字面相似度高把模型带偏。</p>
+          </div>
+          <div class="tip-card">
+            <h3 style="color: var(--green);">Coding Agent 的 Agentic RAG 趋势</h3>
+            <p>代码库变动极快，预建向量索引容易过期。所以现代 Coding Agent（含本项目）偏向让模型主动用 <span class="mono">list_dir</span> / <span class="mono">search_text</span> / <span class="mono">read_file</span> 分页精读实时源码。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const NODES = {
+      n1: {
+        id: "n1", x: 235, y: 40, w: 300, h: 52, theme: "blue",
+        shortTitle: "1. 输入 Task / --resume 恢复",
+        sub: "AgentHarness.run() 入口",
+        module: "harness.py L178-L212",
+        summary: "任务总入口：全新任务生成 session_id；若指定 --resume 且本地存在检查点 JSON，则反序列化恢复完整对话历史、压缩统计指标，并把新指令追加为一条 user 消息。",
+        bullets: [
+          "断点文件位置: .harness_state/sessions/<session_id>.json",
+          "恢复时会把 status 重置为 RUNNING，清空 pending_approval_call",
+          "同时把磁盘保存的 offload/compaction 统计重新同步到 ContextManager"
+        ],
+        invariant: "断点检查点必须保存协议完全闭合的 messages，否则 --resume 后下一次调 LLM 就会立刻报 400。",
+        qa: [
+          { q: "为什么 --resume 恢复时，追加新指令直接 append 一条 role: 'user' 消息不会报 400？", a: "因为上次挂起为 PAUSED_FOR_APPROVAL 时，harness.py L353 已经把本轮所有未执行的 tool_calls 都补齐了 role: 'tool' 占位消息，历史队列本身就是合法闭合的。" }
+        ]
+      },
+      n2: {
+        id: "n2", x: 235, y: 118, w: 300, h: 54, theme: "purple",
+        shortTitle: "2. 长期记忆召回 & 装配 Prompt",
+        sub: "slot_key 覆盖 + 30天半衰期衰减",
+        module: "memory.py L68-L139 | harness.py L193-L211",
+        summary: "新会话启动时从 LongTermMemory 召回与当前任务最相关的 Top-3 长期记忆，拼入 System Prompt 的 <long_term_memory> 区块，并加载 6 个内建沙箱工具的严格 JSON Schema。",
+        bullets: [
+          "同 slot_key 写入新记忆时，将旧记录的 superseded_by 指向新 ID（软覆盖）",
+          "召回时直接过滤 superseded_by is not None 的旧冲突记忆",
+          "结合 30 天半衰期指数衰减 2^(-age/30) 与中英混合分词相关性打分"
+        ],
+        invariant: "软覆盖而非物理删除旧记录：既保留审计溯源，又支持关掉 filter_conflicts 做 Baseline 消融实验。",
+        qa: [
+          { q: "为什么普通向量相似度检索在 Agent 长期记忆里容易翻车？", a: "项目规范会迭代更新。旧规范可能因为字面词重叠更高导致相似度排在前面，必须靠 slot_key 冲突覆盖和时间衰减把过期记忆压下去。" }
+        ]
+      },
+      n3: {
+        id: "n3", x: 235, y: 204, w: 300, h: 54, theme: "amber",
+        shortTitle: "3. 发包前检查: Token > 预算?",
+        sub: "ReAct 单步循环起点 + 水位熔断",
+        module: "harness.py L217-L240",
+        summary: "每一轮调用大模型前的统一总控阀门。先触发 Stage-2 检查是否需要压缩，随后估算当前 prompt Token；若开启严控水位仍超预算，则直接返回 CONTEXT_OVERFLOW。",
+        bullets: [
+          "3 条路径都会汇合于此: 初次进入、INTERVENE 重规划、上一轮执行完毕",
+          "确保任何发往远端 API 的请求都严格受控在 token_budget 以内",
+          "Baseline 消融实验关掉压缩后，会在 L225 触发 CONTEXT_OVERFLOW 退出"
+        ],
+        invariant: "平时未超预算时不压缩，保持前缀单调追加以吃满底层 Prefix KV Cache；超水位才一次性折叠。",
+        qa: [
+          { q: "为什么 Stage-2 压缩放在调 LLM 之前，而不是每一步工具执行完立刻压缩？", a: "放在调模型前能统一兜住初始化、--resume、INTERVENE 和常规下一轮四条入口；并且按水位批量触发可以最大化保留 KV Cache 前缀命中率。" }
+        ]
+      },
+      s2: {
+        id: "s2", x: 580, y: 200, w: 274, h: 62, theme: "purple",
+        shortTitle: "Stage-2: 原子块滑动摘要",
+        sub: "锁 prefix + 绑定 [assistant, tool...]",
+        module: "context.py L65-L175 & L221-L252",
+        summary: "按原子轮次块把早期历史折叠成结构化 <working_state_summary>，只保留最近 keep_recent_groups 组完整对话，大幅降低多轮 Token 增长斜率。",
+        bullets: [
+          "prefix (system + 首条 user) 永远锁死不压缩，防目标漂移 (Goal Drift)",
+          "_split_atomic_groups 强制将 assistant(tool_calls) 与其后所有 tool 绑为一体",
+          "旧摘要单独抽进 prior_summaries，多次滚动压缩时优先继承 [offload] 路径"
+        ],
+        invariant: "绝不能按条数简单切片 messages[-6:]！否则切在 assistant 与 tool 中间会产生孤儿 tool_call_id 导致 API 400。",
+        qa: [
+          { q: "为什么经过两次 Stage-2 压缩，第 1 轮的大日志 offload 指针依然不会丢？", a: "L84 先把旧 <working_state_summary> 抽进 prior_summaries，L117 重新组装时专门优先继承所有带 [offload] 的行，L142 再用正则从新淘汰组捞新路径。" },
+          { q: "规则摘要和 LLM 摘要各有什么优缺点？", a: "规则摘要零成本、零延迟、100% 不改写报错码和文件路径；生产上最佳演进是混合方案: 小模型做语义摘要 + 正则白名单强制锁定关键路径与错误码。" }
+        ]
+      },
+      n4: {
+        id: "n4", x: 235, y: 292, w: 300, h: 54, theme: "blue",
+        shortTitle: "4. 调用大模型生成 (generate)",
+        sub: "GLM-5 / vLLM + XML 兜底解析",
+        module: "providers.py L49-L150 | harness.py L242-L260",
+        summary: "通过 LLMProvider 协议调用模型（兼容云端 GLM-5、本地 vLLM 与离线脚本模拟器）。原生 tool_calls 为空时自动启用 <tool_call> XML 兜底解析，并立即把 assistant 消息写入 state.messages。",
+        bullets: [
+          "面向 Protocol 解耦，一套引擎通吃真实 API 与离线 20 题基准测试",
+          "parse_xml_tool_calls 提取完后自动剥离正文 XML 标签，防重复存两遍",
+          "L260 写入 assistant(tool_calls) 后，后续必须配齐所有 tool_call_id！"
+        ],
+        invariant: "一旦 L260 将带 tool_calls 的 assistant 追加进 messages，协议配对契约即刻生效。",
+        qa: [
+          { q: "为什么 parse_xml_tool_calls 提取完调用后还要把正文里的 <tool_call> 标签删掉？", a: "避免同一条消息在 content 和 tool_calls 里重复存两遍浪费 Token，且防止后续轮次诱导模型模仿输出裸 XML 文本。" }
+        ]
+      },
+      n5: {
+        id: "n5", x: 235, y: 376, w: 300, h: 48, theme: "amber",
+        shortTitle: "5. 包含 tool_calls 吗?",
+        sub: "判断任务是否收敛结束",
+        module: "harness.py L262-L276",
+        summary: "检查模型本轮响应是否请求调用工具。若为空，代表模型认为信息已足够并给出了最终回复。",
+        bullets: [
+          "无 tool_calls -> 状态置为 COMPLETED，落盘最终 Trace 与 Session",
+          "有 tool_calls -> 进入第 6 步执行前防死循环预检"
+        ],
+        invariant: "所有收敛出口都会写完最后一条 Trace 和 Session 快照再返回 HarnessRunResult。",
+        qa: [
+          { q: "正常收敛时返回的结果对象包含哪些可观测指标？", a: "包含 steps_used、prompt/completion tokens、Stage-1/2 压缩次数与节省 Token、瞬态重试次数、Schema 自愈次数、防环干预次数及召回记忆。" }
+        ]
+      },
+      exitOk: {
+        id: "exitOk", x: 580, y: 374, w: 274, h: 52, theme: "green",
+        shortTitle: "输出 Final Answer | COMPLETED",
+        sub: "写最终 Trace & Session -> 任务结束",
+        module: "harness.py L262-L276",
+        summary: "任务成功收敛退出！终端输出最终回答与完整运行遥测表格。",
+        bullets: [
+          "记录 status='COMPLETED' 到 .harness_state/traces/<sid>.jsonl",
+          "保存最终检查点到 .harness_state/sessions/<sid>.json"
+        ],
+        invariant: "任务自然完成是整个循环唯一健康的绿灯出口。",
+        qa: [
+          { q: "如何判断模型是真完成了任务，还是偷懒直接口胡结束？", a: "在工程与评测层通过 System Prompt 规则要求先运行测试验证，在基准测试里直接检查沙箱真实文件内容与测试脚本执行结果。" }
+        ]
+      },
+      n6: {
+        id: "n6", x: 235, y: 460, w: 300, h: 58, theme: "amber",
+        shortTitle: "6. 执行前 LoopGuard 防环预检",
+        sub: "连续重复 / ABAB 振荡 / 已读空转",
+        module: "loop_guard.py L22-L96 | harness.py L278-L327",
+        summary: "在真正执行工具前拦截死循环。先把参数 JSON 按 sort_keys=True 规范化再算 SHA-256 签名，识别连续完全重复和四步 ABAB 乒乓振荡。",
+        bullets: [
+          "规范化 JSON 防止模型调换键顺序逃避签名检测",
+          "在调用 check_step() 前先拍快照 seen_ro_before，防止集合自污染",
+          "基准测试 D 类死循环中将平均 Prompt Token 从 9713 降至 2044 (-79%)"
+        ],
+        invariant: "先礼后兵: 首次触发只做 INTERVENE 警告重规划，再犯才 ABORT 熔断。",
+        qa: [
+          { q: "为什么 harness.py L279 要抢在 check_step() 之前调用 is_seen_read_only()？", a: "因为 check_step() 在 L90 会把本步签名写入 _seen_read_only_sigs；若执行后再查永远为 True，会把正常首次读文件误判成重复空转。" },
+          { q: "正常的 pytest -> edit_file -> pytest 流程会被误杀吗？", a: "不会。相邻步签名不同、不是 ABAB，且两次 edit_file 修改内容不同哈希也不同；成功写操作还会把空转计数清零。" }
+        ]
+      },
+      intervene: {
+        id: "intervene", x: 64, y: 454, w: 136, h: 70, theme: "amber",
+        shortTitle: "INTERVENE",
+        sub: "不跑工具\n全量补警告占位",
+        module: "harness.py L306-L327",
+        summary: "首次检测到死循环或振荡时的纠偏机制：不执行任何真实工具，为本轮全部 tool_calls 逐个写入 [SYSTEM_LOOP_GUARD] 警告占位消息，然后 continue 回到第 3 步迫使模型换思路。",
+        bullets: [
+          "把 interventions 置为 1，同时把 _stall_streak 清零给模型一次机会",
+          "必须遍历全量 resp.tool_calls 补齐 role: 'tool' 占位，防下轮报 API 400"
+        ],
+        invariant: "拦截了工具执行，但绝对不能漏写对应的 role: 'tool' 回复。",
+        qa: [
+          { q: "为什么 INTERVENE 必须遍历 resp.tool_calls 全量补占位，而不是只塞一条 system 警告？", a: "因为第 4 步 L260 已经把带 tool_calls 的 assistant 消息写入历史了，不补齐对应的 tool_call_id 下一轮调 API 必然报 400。" }
+        ]
+      },
+      exitAbort: {
+        id: "exitAbort", x: 580, y: 462, w: 274, h: 54, theme: "red",
+        shortTitle: "安全熔断 | LOOP_ABORTED",
+        sub: "警告后仍死循环 -> 补齐占位止损",
+        module: "harness.py L282-L304",
+        summary: "当模型无视第一次 INTERVENE 警告、再次触发防环规则时，立刻安全熔断退出，彻底杜绝把 max_steps 和预算烧光。",
+        bullets: [
+          "同样为全部 tool_calls 补齐 [SYSTEM_LOOP_ABORT] 占位保持检查点合法",
+          "写入 Trace 与 Session 后直接返回 Status = LOOP_ABORTED"
+        ],
+        invariant: "宁可提前熔断止损，也绝不放任死循环空转耗尽 Token。",
+        qa: [
+          { q: "如果只靠 max_steps=15 兜底，不加 LoopGuard 会怎样？", a: "在 20 题评测 D 类任务中，Baseline 只能空转跑满 15 步，平均白烧 9713 Tokens 且通过率 0%；加上 LoopGuard 后通过率 100% 且省了 79% Token。" }
+        ]
+      },
+      n7: {
+        id: "n7", x: 235, y: 562, w: 300, h: 64, theme: "blue",
+        shortTitle: "7. ToolExecutor 三级容错执行",
+        sub: "extra='forbid' + is_relative_to 沙箱",
+        module: "tools.py L63-L389 | executor.py L43-L193",
+        summary: "核心工具运行时：先用 Pydantic v2 extra='forbid' 严查参数，再经路径沙箱 is_relative_to 和高危 Shell 正则防护，同步工具转 asyncio.to_thread 并统一套 wait_for 超时。",
+        bullets: [
+          "extra='forbid' 阻止模型编造多余字段（如 line_start）导致静默语义漂移",
+          "Path.resolve().is_relative_to() 按目录分量比对，杜绝 startswith 前缀碰撞漏洞",
+          "run_shell 超时触发 CancelledError 时立刻 proc.kill() + wait() 防僵尸进程"
+        ],
+        invariant: "三类错误走三条截然不同的处置通道，绝不“一锅端重试”或“直接崩溃”。",
+        qa: [
+          { q: "为什么不能用 str(candidate).startswith(str(root)) 做沙箱判断？", a: "存在前缀碰撞漏洞: D:\\work\\proj_secret 在字符串上以 D:\\work\\proj 开头会被误放行；is_relative_to 按目录段逐级校验，彻底杜绝逃逸。" },
+          { q: "正则黑名单挡不住 python -c 'shutil.rmtree(...)' 怎么办？", a: "正则黑名单是应用层第一道低成本防线（挡常见误操作）；生产级对抗恶意代码必须下沉到 Docker / gVisor / Firecracker 容器与操作系统级隔离。" }
+        ]
+      },
+      errPerm: {
+        id: "errPerm", x: 580, y: 540, w: 274, h: 52, theme: "red",
+        shortTitle: "A. 越权/高危 -> PAUSED 挂起",
+        sub: "0次重试 | [idx+1:] 补 Skipped 占位",
+        module: "executor.py L142-L155 | harness.py L351-L395",
+        summary: "触发 PermissionDeniedError（沙箱外路径、rm -rf、git reset --hard 等）时零重试，把本轮剩余还没跑的 tool_calls[idx+1:] 补齐 Skipped 占位后保存检查点挂起。",
+        bullets: [
+          "为什么是切片 [idx+1:] 而不是 [idx:]？因为第 idx 个已在 L342 写过报错占位",
+          "记录 pending_approval_call，人工确认后可用 --resume 无缝继续"
+        ],
+        invariant: "高危拦截属于人机协同（Human-in-the-Loop）边界，零重试、先闭合协议再挂起。",
+        qa: [
+          { q: "为什么并发调用 3 个工具，第 2 个触发高危拦截时一定要给第 3 个补 Skipped 占位？", a: "因为 assistant 消息里已经记录了 3 个 tool_call_id，若 break 后漏掉第 3 个，后续 --resume 调 API 时会直接报 400 orphan tool_call_id。" }
+        ]
+      },
+      errVal: {
+        id: "errVal", x: 580, y: 604, w: 274, h: 50, theme: "amber",
+        shortTitle: "B. 参数/前置错 -> Schema 回填自愈",
+        sub: "0次重试 | 附 compact_schema_hint",
+        module: "executor.py L54-L76 & L156-L168",
+        summary: "捕获 ToolValidationError（JSON 语法错、幻觉字段名、文件/代码片段找不到），不消耗重试次数，压缩报错并附带紧凑签名提示回填给模型下轮自愈。",
+        bullets: [
+          "静态 Schema 错在循环外 L54 拦截，运行期文件不存在在循环内 L156 拦截",
+          "确定性错重试 100 次结果都一样，直接回填最快且最省时间"
+        ],
+        invariant: "把冗长的 Pydantic 报错压成单行 loc: msg + compact_schema_hint，省 Token 又好自愈。",
+        qa: [
+          { q: "为什么 ToolValidationError 在 executor.py 里被 except 了两次（L54 和 L156）？", a: "L54 拦调用前的静态 Schema 校验错（还没拿到合法参数），L156 拦工具运行期抛出的业务前置错（如文件不存在），两者都立刻不重试返回。" }
+        ]
+      },
+      errTrans: {
+        id: "errTrans", x: 580, y: 666, w: 274, h: 50, theme: "amber",
+        shortTitle: "C. 503/超时 -> 指数退避静默重试",
+        sub: "delay = base * 2^attempt (不污染上下文)",
+        module: "executor.py L104-L141",
+        summary: "遇到网络抖动、503 或 asyncio.TimeoutError 时，在执行器底层静默按指数退避重试（默认最多重试 2 次）。成功则模型完全无感知；耗尽才回填降级提示。",
+        bullets: [
+          "静默恢复既不污染对话历史，又直接省掉一整轮远端大模型推理费用与延迟",
+          "同时把重试次数记入 Telemetry（模型无感知、工程可观测）"
+        ],
+        invariant: "生产演进要点: 加 Random Jitter 防多 Agent 惊群效应，且仅对幂等/只读工具自动重试。",
+        qa: [
+          { q: "所有工具超时都可以无脑自动重试吗？", a: "不可以！只读查询和幂等写操作可以重试；非幂等写操作（如扣费、发邮件、追加写入）超时可能是远端已成功但回包丢了，生产上需按幂等标记控制。" }
+        ]
+      },
+      n8: {
+        id: "n8", x: 235, y: 748, w: 300, h: 54, theme: "purple",
+        shortTitle: "8. Stage-1: 单次输出 > 1600 字符?",
+        sub: "写入 messages 前的入口止血",
+        module: "harness.py L340 | context.py L188-L220",
+        summary: "在把工具结果追加为 role: 'tool' 消息之前拦截巨型输出（如 25KB 日志），防止单步就把上下文和 Session 文件撑爆。",
+        bullets: [
+          "<= 1600 字符直接原样写入 state.messages",
+          "> 1600 字符触发右侧 Stage-1 落盘，20 题评测里累计省下 29,461 Tokens"
+        ],
+        invariant: "把“被动全量塞满上下文”改为“先存盘留指针，需要哪几行模型再主动读”。",
+        qa: [
+          { q: "Stage-1 和 Stage-2 各自解决什么维度的上下文膨胀？", a: "Stage-1 解决单步空间维度（单次工具返回巨型日志）；Stage-2 解决多轮时间维度（交互轮次累计超预算）。" }
+        ]
+      },
+      s1: {
+        id: "s1", x: 580, y: 744, w: 274, h: 62, theme: "purple",
+        shortTitle: "Stage-1: 落盘 + 头尾摘要指针",
+        sub: "head[:600] + read_file 指针 + tail[-400:]",
+        module: "context.py L188-L220",
+        summary: "将完整输出无损写入 .harness_state/offload/<call_id>.txt，仅在上下文保留前 600 字符、后 400 字符以及带精确路径的 read_file 分页读取提示。",
+        bullets: [
+          "保留 tail[-400:] 极关键: Python Traceback 与单测汇总几乎全在末尾",
+          "最小权限原则: 仅 read_file 开放了 offload_root 只读白名单，写工具禁止改它"
+        ],
+        invariant: "落盘无损保留全部信息，绝不粗暴丢弃数据。",
+        qa: [
+          { q: "为什么 offload 后既要留 head[:600] 又要留 tail[-400:]？", a: "头部含表头/命令信息，尾部含最关键的异常堆栈与测试结果汇总，很多时候光看头尾就能定位问题，连二次 read_file 都省了。" }
+        ]
+      },
+      n9: {
+        id: "n9", x: 235, y: 834, w: 300, h: 54, theme: "amber",
+        shortTitle: "9. 执行后 LoopGuard 零推进检测",
+        sub: "record_outcome(): 连续 4 步空转拦截",
+        module: "loop_guard.py L98-L122 | harness.py L412-L430",
+        summary: "本轮所有工具执行完毕后，结合成败（all_ok）与快照（seen_ro_before）更新 _stall_streak：连满 4 步零推进则触发警告或熔断。",
+        bullets: [
+          "有报错 (not all_ok) 或重复已读只读工具 -> _stall_streak += 1",
+          "成功写操作或首次新只读探索 -> _stall_streak = 0（确认有效推进）",
+          "此时全部 tool_calls 已闭合，可直接追加 role: 'system' 警告消息"
+        ],
+        invariant: "专治“每步参数都不同、但一直在报错或重读旧文件”的隐蔽假推进。",
+        qa: [
+          { q: "为什么第 9 步触发 INTERVENE 可以直接追加 role: 'system' 警告，而不像第 6 步那样塞进 role: 'tool'？", a: "因为走到第 9 步时，本轮所有工具都已经执行完并在 L342 一一闭合了 tool_call_id，上下文已是合法状态。" }
+        ]
+      },
+      postGuard: {
+        id: "postGuard", x: 580, y: 836, w: 274, h: 50, theme: "red",
+        shortTitle: "满 4 步空转: system 警告 / ABORT",
+        sub: "首次追加警告，再犯熔断 LOOP_ABORTED",
+        module: "harness.py L418-L430",
+        summary: "当连续 4 步都没有产生任何有效推进时，第 1 次注入 system 警告要求改变策略；若已是第 2 次触发则立即熔断返回 LOOP_ABORTED。",
+        bullets: [
+          "与执行前预检形成前后双防线",
+          "有效捕获换着花样连续报错 4 轮的场景"
+        ],
+        invariant: "只有成功的写操作或首次只读新探索才算推进。",
+        qa: [
+          { q: "什么情况下模型连续 4 步调用完全不同的工具名/参数，还是会被第 9 步拦下来？", a: "只要连续 4 步每步都出现工具执行报错（not all_ok），或者全是以前早已读过的只读调用组合，_stall_streak 就会累满 4 触发干预。" }
+        ]
+      },
+      n10: {
+        id: "n10", x: 235, y: 916, w: 300, h: 54, theme: "blue",
+        shortTitle: "10. 写 JSONL Trace & Session 断点",
+        sub: "未超 max_steps 沿左侧回流第 3 步",
+        module: "harness.py L432-L457",
+        summary: "每步执行完毕将耗时、重试次数、Token 统计追加写入 JSONL 轨迹日志，并持久化完整 Session JSON，随后进入下一轮 ReAct 循环。",
+        bullets: [
+          "轨迹文件: .harness_state/traces/<sid>.jsonl（逐行追加，崩溃不丢历史）",
+          "若 for 循环跑满 max_steps 仍未收敛，右侧退出为 MAX_STEPS_EXCEEDED"
+        ],
+        invariant: "每步必落盘，任何时刻崩溃或中断都能保留完整审计轨迹与可恢复断点。",
+        qa: [
+          { q: "为什么 Trace 用 JSONL（每行一个 JSON）而不是单个大 JSON 数组？", a: "JSONL 支持 O(1) 追加写入（append-only），不需要每次重写整个文件，且即使进程中途异常崩溃也不会破坏前面已写入的日志行。" }
+        ]
+      },
+      exitMax: {
+        id: "exitMax", x: 580, y: 918, w: 274, h: 50, theme: "red",
+        shortTitle: "步数耗尽 | MAX_STEPS_EXCEEDED",
+        sub: "达到 max_steps 硬上限安全退出",
+        module: "harness.py L454-L457",
+        summary: "兜底硬上限保护：当循环次数跑满 config.max_steps 仍未收敛时，保存最后状态并安全退出。",
+        bullets: [
+          "防止未触发防环规则但漫无边际探索的长尾任务无限消耗费用"
+        ],
+        invariant: "所有 Agent 循环都必须有步数与 Token 双重硬上限。",
+        qa: [
+          { q: "有了 max_steps 兜底，为什么还要专门写 ProgressLoopGuard？", a: "max_steps 是事后硬上限，等到跑满 15 步才停已经白烧了大量 Token 且任务必败；LoopGuard 能提前介入重规划救活任务，并在救不活时提前熔断止损。" }
+        ]
+      }
+    };
+
+    const EDGES = [
+      { id: "e_n1_n2", d: "M 385 92 L 385 118", color: "default" },
+      { id: "e_n2_n3", d: "M 385 172 L 385 204", color: "default" },
+      { id: "e_n3_s2", d: "M 535 231 L 580 231", color: "purple", label: "是", lx: 557, ly: 220 },
+      { id: "e_s2_n4", d: "M 717 262 L 717 319 L 535 319", color: "purple", label: "摘要完成", lx: 635, ly: 311 },
+      { id: "e_n3_n4", d: "M 385 258 L 385 292", color: "default", label: "否", lx: 400, ly: 275 },
+      { id: "e_n4_n5", d: "M 385 346 L 385 376", color: "default" },
+      { id: "e_n5_ok", d: "M 535 400 L 580 400", color: "green", label: "否", lx: 557, ly: 390 },
+      { id: "e_n5_n6", d: "M 385 424 L 385 460", color: "default", label: "是", lx: 400, ly: 442 },
+      { id: "e_n6_int", d: "M 235 489 L 200 489", color: "amber", label: "首次", lx: 218, ly: 477 },
+      { id: "e_int_n3", d: "M 132 454 L 132 242 L 235 242", color: "amber", dashed: true, label: "重规划", lx: 132, ly: 350 },
+      { id: "e_n6_abt", d: "M 535 489 L 580 489", color: "red", label: "再犯", lx: 557, ly: 478 },
+      { id: "e_n6_n7", d: "M 385 518 L 385 562", color: "default", label: "放行", lx: 406, ly: 540 },
+      { id: "e_n7_perm", d: "M 535 594 L 558 594 L 558 566 L 580 566", color: "red" },
+      { id: "e_n7_val", d: "M 535 594 L 558 594 L 558 629 L 580 629", color: "amber" },
+      { id: "e_n7_trans", d: "M 535 594 L 558 594 L 558 691 L 580 691", color: "amber" },
+      { id: "e_val_n8", d: "M 854 629 L 888 629 L 888 728 L 391 728", color: "amber", dashed: true },
+      { id: "e_trans_n8", d: "M 854 691 L 888 691 L 888 728 L 391 728", color: "amber", dashed: true },
+      { id: "e_n7_n8", d: "M 385 626 L 385 748", color: "default", label: "成功", lx: 406, ly: 686 },
+      { id: "e_n8_s1", d: "M 535 775 L 580 775", color: "purple", label: "是", lx: 557, ly: 764 },
+      { id: "e_s1_n9", d: "M 717 806 L 717 820 L 391 820", color: "purple" },
+      { id: "e_n8_n9", d: "M 385 802 L 385 834", color: "default", label: "否", lx: 368, ly: 817 },
+      { id: "e_n9_pg", d: "M 535 861 L 580 861", color: "red", label: "满4步", lx: 557, ly: 849 },
+      { id: "e_n9_n10", d: "M 385 888 L 385 916", color: "default" },
+      { id: "e_n10_max", d: "M 535 943 L 580 943", color: "red", label: "超限", lx: 557, ly: 932 },
+      { id: "e_loop", d: "M 235 943 L 32 943 L 32 220 L 235 220", color: "blue", label: "下一轮 ReAct", lx: 112, ly: 934 }
+    ];
+
+    const SCENARIOS = [
+      {
+        id: "normal",
+        name: "1. 正常修 Bug 收敛",
+        steps: [
+          { node: "n1", edges: ["e_n1_n2"], status: "RUNNING", text: "接收用户任务: 修复 calculator.py 复利公式并运行测试。", state: 'session_id = "sess_a1b2c3"\nmessages = []' },
+          { node: "n2", edges: ["e_n2_n3"], status: "RUNNING", text: "Memory 过滤掉 20 天前过期单利记忆，召回最新复利规范注入 System Prompt。", state: 'recalled = ["project.interest_formula: principal * ((1.0 + rate) ** years)"]\nmessages = [system(+memory), user(task)]' },
+          { node: "n3", edges: ["e_n3_n4"], status: "RUNNING", text: "第 1 轮发包前检查: 当前 420 tokens <= 4000 预算，无需压缩，直达模型。", state: 'prompt_tokens_est = 420 / 4000\ncompacted = False (吃满 Prefix KV Cache)' },
+          { node: "n4", edges: ["e_n4_n5"], status: "RUNNING", text: "模型返回 tool_call: edit_file(calculator.py)，立即写入 assistant 消息。", state: 'messages.append({\n  "role": "assistant",\n  "tool_calls": [{"id": "c1", "name": "edit_file", ...}]\n})' },
+          { node: "n5", edges: ["e_n5_n6"], status: "RUNNING", text: "检测到包含 tool_calls，进入防死循环预检。", state: 'has_tool_calls = True -> check_step()' },
+          { node: "n6", edges: ["e_n6_n7"], status: "RUNNING", text: "签名全新，未重复未振荡，LoopGuard 放行 (ALLOW)。", state: 'step_sig = "9f3a1c8e..."\ndecision = ALLOW' },
+          { node: "n7", edges: ["e_n7_n8"], status: "RUNNING", text: "Pydantic 校验通过、沙箱路径合法，edit_file 成功替换 1 处代码。", state: 'ok = True | attempts = 1\noutput = "Replaced 1 occurrence(s) in calculator.py."' },
+          { node: "n8", edges: ["e_n8_n9"], status: "RUNNING", text: "输出仅 46 字符 <= 1600，无需落盘，直接写入 role: tool 消息。", state: 'stage1_offload = False\nmessages.append({"role": "tool", "tool_call_id": "c1", ...})' },
+          { node: "n9", edges: ["e_n9_n10"], status: "RUNNING", text: "成功执行写操作，_stall_streak 清零为 0，确认有效推进。", state: 'all_ok = True | read_only = False\n_stall_streak = 0' },
+          { node: "n10", edges: ["e_loop"], status: "RUNNING", text: "写入 JSONL Trace 与 Session 检查点，沿左侧蓝色通道回到第 3 步开启下一轮。", state: 'steps_used = 1 / 12 -> 继续下一轮验证' },
+          { node: "n4", edges: ["e_n4_n5", "e_n5_ok"], status: "COMPLETED", text: "测试通过后模型不再调用工具，直接输出 Final Answer 收敛完成！", state: 'tool_calls = []\nstatus = "COMPLETED" | ALL_TESTS_PASSED' },
+          { node: "exitOk", edges: [], status: "COMPLETED", text: "任务圆满结束，返回完整 Telemetry 遥测指标。", state: 'status = "COMPLETED"\nsteps_used = 2 | retries = 0 | self_heals = 0' }
+        ]
+      },
+      {
+        id: "compress",
+        name: "2. 25KB 大日志双阶段压缩",
+        steps: [
+          { node: "n7", edges: ["e_n7_n8"], status: "RUNNING", text: "模型调用 read_file('app.log')，一次返回了 25KB (约 8500 tokens) 噪音日志！", state: 'tool = "read_file"\nraw_output_len = 25,600 chars (严重超长!)' },
+          { node: "n8", edges: ["e_n8_s1"], status: "RUNNING", text: "入口止血触发！25,600 字符 > 1600 阈值，拦截并进入 Stage-1 落盘。", state: 'len(output) > max_tool_output_chars (1600)\n-> offload_tool_output()' },
+          { node: "s1", edges: ["e_s1_n9"], status: "RUNNING", text: "全文无损存盘到 .harness_state/offload/c2.txt，上下文只放前 600 + 指针 + 后 400 字符！", state: 'offload_file = ".harness_state/offload/c2.txt"\ntokens_saved_offload += 7,900\nmessages.append(head + pointer + tail)' },
+          { node: "n10", edges: ["e_loop"], status: "RUNNING", text: "多轮交互后，历史轮次累计达到 4800 tokens，超过 token_budget=4500，回到第 3 步。", state: 'messages_groups = 6\nprompt_tokens_est = 4,820 > 4,500' },
+          { node: "n3", edges: ["e_n3_s2"], status: "RUNNING", text: "发包前总控发现超预算，触发 Stage-2 原子轮次块滑动摘要。", state: 'before_tokens = 4,820 > token_budget (4,500)\n-> compact_context()' },
+          { node: "s2", edges: ["e_s2_n4"], status: "RUNNING", text: "锁死 prefix，将旧原子块折叠为 <working_state_summary> 且强制保留 [offload] 指针，仅留最近 2 组完整历史。", state: 'prefix = [system, first_user] (不动)\nsummary = "<working_state_summary>\\n- [offload] .harness_state/offload/c2.txt..."\nafter_tokens = 1,960 (安全入模!)' },
+          { node: "n4", edges: [], status: "RUNNING", text: "压缩后的干净上下文送入 LLM，模型依据保留的 offload 指针精准分页读出错误行。", state: 'API 200 OK (零 orphan tool_call_id!)' }
+        ]
+      },
+      {
+        id: "heal",
+        name: "3. 503 重试 + Schema 自愈",
+        steps: [
+          { node: "n7", edges: ["e_n7_trans"], status: "RUNNING", text: "场景 A: fetch_ci_hint 第 1 次抛出 TransientToolError (503 Service Unavailable)。", state: 'attempt 1/3 failed: 503 Service Unavailable' },
+          { node: "errTrans", edges: ["e_trans_n8"], status: "RUNNING", text: "执行器底层等待 base * 2^0 秒后静默重试，第 2 次成功！模型全程看不到 503 报错。", state: 'attempts = 2 | transient_retries += 1\nmodel_saw_503 = False (省 1 轮 LLM 推理!)' },
+          { node: "n7", edges: ["e_n7_val"], status: "RUNNING", text: "场景 B: 模型调 edit_file 时幻觉把参数 target 错写成 old_text，Pydantic extra='forbid' 立刻拦截！", state: 'ValidationError: old_text: Extra inputs are not permitted' },
+          { node: "errVal", edges: ["e_val_n8"], status: "RUNNING", text: "0 次重试！拼上紧凑签名 edit_file(path*:string, target*:string, replacement*:string) 回填 messages。", state: 'attempts = 1 | validation_self_heals += 1\nfatal = False -> 回填给模型自愈' },
+          { node: "n10", edges: ["e_loop"], status: "RUNNING", text: "回流第 3 -> 4 步，模型看到清晰的参数纠错提示后，下一轮立刻改用正确字段 target 修复成功。", state: 'next_step: edit_file(path="...", target="...", replacement="...") -> OK!' }
+        ]
+      },
+      {
+        id: "loop",
+        name: "4. ABAB 振荡先礼后兵",
+        steps: [
+          { node: "n4", edges: ["e_n4_n5", "e_n5_n6"], status: "RUNNING", text: "模型陷入反复横跳: read(a) -> read(b) -> read(a) -> 第 4 步又发 read(b)！", state: 'history = [sigA, sigB, sigA]\ncurrent = sigB (已写入 assistant_msg)' },
+          { node: "n6", edges: ["e_n6_int"], status: "RUNNING", text: "执行前 LoopGuard 4 步滑窗命中 ABAB 乒乓振荡！且 interventions == 0（首次触发）。", state: 'window = [sigA, sigB, sigA, sigB]\ndecision = INTERVENE (先礼)' },
+          { node: "intervene", edges: ["e_int_n3"], status: "RUNNING", text: "拦截不执行真实工具！为本轮全部 tool_calls 补齐 [SYSTEM_LOOP_GUARD] 警告占位，沿左侧虚线 continue 回第 3 步。", state: 'interventions = 1 | _stall_streak = 0\nmessages.append({"role": "tool", "content": "[SYSTEM_LOOP_GUARD] ..."})' },
+          { node: "n6", edges: ["e_n6_abt"], status: "RUNNING", text: "假设模型冥顽不灵，第 5 步再次重复同样签名，此时 interventions == 1 -> 直接升级为 ABORT！", state: 'interventions >= 1\ndecision = ABORT (后兵熔断)' },
+          { node: "exitAbort", edges: [], status: "LOOP_ABORTED", text: "全量补齐 [SYSTEM_LOOP_ABORT] 占位并保存检查点，安全熔断止损，省下剩余步数全部 Token！", state: 'status = "LOOP_ABORTED"\nToken 相比空转基线直降 79%' }
+        ]
+      },
+      {
+        id: "pause",
+        name: "5. 高危挂起 + --resume 恢复",
+        steps: [
+          { node: "n4", edges: ["e_n4_n5", "e_n5_n6", "e_n6_n7"], status: "RUNNING", text: "模型一轮并发发出 3 个调用: [call_1: read_file, call_2: rm -rf ./data, call_3: list_dir]。", state: 'assistant.tool_calls = ["call_1", "call_2", "call_3"]' },
+          { node: "n7", edges: ["e_n7_perm"], status: "RUNNING", text: "call_1 正常跑完；执行到 call_2 时，run_shell 高危正则命中 rm -rf，抛 PermissionDeniedError！", state: 'idx=0 (call_1): OK -> 已写入 role:tool\nidx=1 (call_2): PermissionDeniedError -> 已写入报错 role:tool' },
+          { node: "errPerm", edges: [], status: "PAUSED_FOR_APPROVAL", text: "核心细节: 0 次重试！break 前对切片 [idx+1:] 也就是 call_3 补上 [Skipped...] 占位，随后落盘挂起。", state: 'for rem in tool_calls[2:]: append("[Skipped due to PermissionBlocked]")\nstatus = "PAUSED_FOR_APPROVAL"\nsaved -> .harness_state/sessions/real_pause_demo.json' },
+          { node: "n1", edges: ["e_n1_n2"], status: "RUNNING", text: "人工审查后运行 cli.py --session-id real_pause_demo --resume --task '不要删除，改读 result.txt'。", state: 'loaded 3 paired tool responses (call_1, call_2, call_3)\nmessages.append({"role": "user", "content": "不要删除..."})\n下轮调 GLM-5 API 100% 合法，绝不报 400！' }
+        ]
+      }
+    ];
+
+    let selectedNodeId = "n6";
+    let activeScenario = null;
+    let scenarioStepIdx = 0;
+    let quizMode = false;
+    let revealedInQuiz = new Set();
+    let zoomLevel = 1.0;
+    let playTimer = null;
+    let isDark = false;
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    function strokeColor(colorKey) {
+      const map = {
+        default: "var(--muted)",
+        blue: "var(--blue)",
+        purple: "var(--purple)",
+        amber: "var(--amber)",
+        red: "var(--red)",
+        green: "var(--green)"
+      };
+      return map[colorKey] || "var(--muted)";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderGraph() {
+      const edgesLayer = document.getElementById("edgesLayer");
+      const nodesLayer = document.getElementById("nodesLayer");
+      edgesLayer.innerHTML = "";
+      nodesLayer.innerHTML = "";
+
+      const curStep = activeScenario ? activeScenario.steps[scenarioStepIdx] : null;
+      const activeNodeId = curStep ? curStep.node : selectedNodeId;
+      const activeEdges = new Set(curStep ? curStep.edges : []);
+      const scenarioNodes = new Set(activeScenario ? activeScenario.steps.map(s => s.node) : []);
+
+      for (const edge of EDGES) {
+        const isHighlighted = activeEdges.has(edge.id);
+        const isDimmed = Boolean(activeScenario) && !isHighlighted;
+        const path = createSvgEl("path", {
+          d: edge.d,
+          fill: "none",
+          stroke: strokeColor(edge.color),
+          "stroke-width": isHighlighted ? 3 : 2,
+          "marker-end": `url(#arr-${edge.color})`,
+          class: `edge-path ${isHighlighted ? "edge-active" : ""} ${isDimmed ? "edge-dimmed" : ""}`
+        });
+        if (edge.dashed && !isHighlighted) {
+          path.setAttribute("stroke-dasharray", "5 4");
+        }
+        edgesLayer.appendChild(path);
+
+        if (edge.label) {
+          const gLbl = createSvgEl("g", { class: isDimmed ? "edge-dimmed" : "" });
+          const approxW = edge.label.length * 10 + 16;
+          const rect = createSvgEl("rect", {
+            x: edge.lx - approxW / 2,
+            y: edge.ly - 10,
+            width: approxW,
+            height: 18,
+            rx: 5,
+            class: "pill-bg",
+            "stroke-width": 1
+          });
+          const txt = createSvgEl("text", {
+            x: edge.lx,
+            y: edge.ly + 3,
+            "text-anchor": "middle",
+            "font-size": 12,
+            "font-weight": 700,
+            fill: strokeColor(edge.color)
+          });
+          txt.textContent = edge.label;
+          gLbl.appendChild(rect);
+          gLbl.appendChild(txt);
+          edgesLayer.appendChild(gLbl);
+        }
+      }
+
+      for (const node of Object.values(NODES)) {
+        const isSelected = node.id === activeNodeId;
+        const isInScenario = !activeScenario || scenarioNodes.has(node.id);
+        const isMasked = quizMode && !revealedInQuiz.has(node.id);
+
+        const g = createSvgEl("g", {
+          class: `node-group ${isSelected ? "node-pulse" : ""} ${!isInScenario ? "node-dimmed" : ""}`,
+          "data-id": node.id
+        });
+
+        const rect = createSvgEl("rect", {
+          x: node.x,
+          y: node.y,
+          width: node.w,
+          height: node.h,
+          rx: 10,
+          "stroke-width": isSelected ? 3.2 : 1.8,
+          class: `node-rect tint-${node.theme}`
+        });
+        g.appendChild(rect);
+
+        const strip = createSvgEl("rect", {
+          x: node.x + 1,
+          y: node.y + 6,
+          width: 4,
+          height: node.h - 12,
+          rx: 2,
+          fill: strokeColor(node.theme)
+        });
+        g.appendChild(strip);
+
+        const cx = node.x + 14;
+        if (isMasked) {
+          const numPrefix = node.shortTitle.match(/^\d+\./)?.[0] || "?";
+          const t1 = createSvgEl("text", {
+            x: node.x + node.w / 2,
+            y: node.y + node.h / 2 - 2,
+            "text-anchor": "middle",
+            "font-size": 13,
+            "font-weight": 700,
+            fill: "var(--muted)"
+          });
+          t1.textContent = `${numPrefix} 点击默背并揭晓`;
+          const t2 = createSvgEl("text", {
+            x: node.x + node.w / 2,
+            y: node.y + node.h / 2 + 15,
+            "text-anchor": "middle",
+            "font-size": 12,
+            fill: "var(--muted)"
+          });
+          t2.textContent = `模块提示: ${node.module.split("|")[0].trim().split(" ")[0]}`;
+          g.appendChild(t1);
+          g.appendChild(t2);
+        } else {
+          const t1 = createSvgEl("text", {
+            x: cx,
+            y: node.y + 21,
+            "font-size": 13,
+            "font-weight": 700,
+            fill: "var(--fg)"
+          });
+          t1.textContent = node.shortTitle;
+          g.appendChild(t1);
+
+          node.sub.split("\n").forEach((line, i) => {
+            const t2 = createSvgEl("text", {
+              x: cx,
+              y: node.y + 39 + i * 15,
+              "font-size": 12,
+              fill: "var(--muted)"
+            });
+            t2.textContent = line;
+            g.appendChild(t2);
+          });
+        }
+
+        g.addEventListener("click", () => {
+          stopAutoPlay();
+          selectedNodeId = node.id;
+          if (quizMode) revealedInQuiz.add(node.id);
+          if (activeScenario) {
+            const matchIdx = activeScenario.steps.findIndex(s => s.node === node.id);
+            if (matchIdx !== -1) scenarioStepIdx = matchIdx;
+          }
+          renderAll();
+        });
+
+        nodesLayer.appendChild(g);
+      }
+    }
+
+    function renderInspector() {
+      const curStep = activeScenario ? activeScenario.steps[scenarioStepIdx] : null;
+      const nodeId = curStep ? curStep.node : selectedNodeId;
+      const node = NODES[nodeId];
+      if (!node) return;
+
+      const isMasked = quizMode && !revealedInQuiz.has(node.id);
+      const revealBtn = document.getElementById("revealSingleBtn");
+
+      document.getElementById("detailModuleBadge").textContent = node.module;
+      if (isMasked) {
+        revealBtn.classList.remove("hidden");
+        document.getElementById("detailTitle").textContent = "已遮罩: 先口头说出这一步的作用和代码细节";
+        document.getElementById("detailSummary").textContent = "点击左侧该节点或右上角「揭晓此节点」核对你的默背答案。";
+        document.getElementById("detailBullets").innerHTML = "";
+        document.getElementById("detailInvariantBox").classList.add("hidden");
+        document.getElementById("detailQaList").innerHTML = "";
+      } else {
+        revealBtn.classList.add("hidden");
+        document.getElementById("detailTitle").textContent = node.shortTitle;
+        document.getElementById("detailSummary").textContent = node.summary;
+        document.getElementById("detailBullets").innerHTML = node.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("");
+        document.getElementById("detailInvariantBox").classList.remove("hidden");
+        document.getElementById("detailInvariant").textContent = node.invariant;
+
+        document.getElementById("detailQaList").innerHTML = node.qa.map((item, idx) => `
+          <details class="qa-item">
+            <summary>
+              <span>Q${idx + 1}: ${escapeHtml(item.q)}</span>
+              <span style="color: var(--primary); flex-shrink: 0;">+</span>
+            </summary>
+            <p>${escapeHtml(item.a)}</p>
+          </details>
+        `).join("");
+      }
+
+      const liveCard = document.getElementById("liveStateCard");
+      const bar = document.getElementById("scenarioProgressBar");
+      if (curStep) {
+        liveCard.classList.remove("hidden");
+        bar.classList.remove("hidden");
+        document.getElementById("stepBadge").textContent = `Step ${scenarioStepIdx + 1}/${activeScenario.steps.length}`;
+        document.getElementById("stepNarration").textContent = curStep.text;
+        document.getElementById("liveStatusPill").textContent = `Status = ${curStep.status}`;
+        document.getElementById("liveStatePre").textContent = curStep.state;
+
+        const dots = document.getElementById("stepDots");
+        dots.innerHTML = activeScenario.steps.map((_, i) => `
+          <button data-step="${i}" class="dot-btn" style="background: ${i === scenarioStepIdx ? 'var(--primary)' : 'var(--border)'};" title="跳到第 ${i + 1} 步"></button>
+        `).join("");
+        dots.querySelectorAll("button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            stopAutoPlay();
+            scenarioStepIdx = Number(btn.dataset.step);
+            renderAll();
+          });
+        });
+      } else {
+        liveCard.classList.add("hidden");
+        bar.classList.add("hidden");
+      }
+
+      document.getElementById("prevStepBtn").disabled = !activeScenario || scenarioStepIdx <= 0;
+      document.getElementById("nextStepBtn").disabled = !activeScenario || scenarioStepIdx >= activeScenario.steps.length - 1;
+      document.getElementById("playStepBtn").disabled = !activeScenario;
+    }
+
+    function renderScenarioButtons() {
+      const wrap = document.getElementById("scenarioButtons");
+      wrap.innerHTML = SCENARIOS.map(sc => {
+        const active = activeScenario && activeScenario.id === sc.id;
+        return `<button data-sc="${sc.id}" class="btn-sm ${active ? 'btn-primary' : ''}">${escapeHtml(sc.name)}</button>`;
+      }).join("");
+      wrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          stopAutoPlay();
+          const sc = SCENARIOS.find(s => s.id === btn.dataset.sc);
+          activeScenario = sc;
+          scenarioStepIdx = 0;
+          selectedNodeId = sc.steps[0].node;
+          renderAll();
+        });
+      });
+    }
+
+    function stopAutoPlay() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        document.getElementById("playStepBtn").textContent = "自动播放";
+      }
+    }
+
+    function applyZoom() {
+      const wrap = document.getElementById("svgScaleWrap");
+      wrap.style.width = `${Math.round(100 * zoomLevel)}%`;
+      document.getElementById("zoomLabel").textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+
+    function renderAll() {
+      renderScenarioButtons();
+      renderGraph();
+      renderInspector();
+    }
+
+    document.getElementById("prevStepBtn").addEventListener("click", () => {
+      stopAutoPlay();
+      if (activeScenario && scenarioStepIdx > 0) {
+        scenarioStepIdx--;
+        renderAll();
+      }
+    });
+
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      stopAutoPlay();
+      if (activeScenario && scenarioStepIdx < activeScenario.steps.length - 1) {
+        scenarioStepIdx++;
+        renderAll();
+      }
+    });
+
+    document.getElementById("playStepBtn").addEventListener("click", () => {
+      if (!activeScenario) return;
+      if (playTimer) {
+        stopAutoPlay();
+        return;
+      }
+      if (scenarioStepIdx >= activeScenario.steps.length - 1) {
+        scenarioStepIdx = 0;
+        renderAll();
+      }
+      document.getElementById("playStepBtn").textContent = "暂停播放";
+      playTimer = setInterval(() => {
+        if (!activeScenario || scenarioStepIdx >= activeScenario.steps.length - 1) {
+          stopAutoPlay();
+          return;
+        }
+        scenarioStepIdx++;
+        renderAll();
+      }, 2200);
+    });
+
+    document.getElementById("clearScenarioBtn").addEventListener("click", () => {
+      stopAutoPlay();
+      activeScenario = null;
+      renderAll();
+    });
+
+    document.getElementById("quizToggleBtn").addEventListener("click", () => {
+      stopAutoPlay();
+      quizMode = !quizMode;
+      revealedInQuiz.clear();
+      const btn = document.getElementById("quizToggleBtn");
+      if (quizMode) {
+        activeScenario = null;
+        btn.textContent = "退出遮罩默背";
+        btn.classList.add("btn-primary");
+      } else {
+        btn.textContent = "开启遮罩默背模式";
+        btn.classList.remove("btn-primary");
+      }
+      renderAll();
+    });
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      isDark = !isDark;
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      document.getElementById("themeToggleBtn").textContent = isDark ? "切换浅色主题" : "切换深色主题";
+    });
+
+    document.getElementById("revealSingleBtn").addEventListener("click", () => {
+      revealedInQuiz.add(selectedNodeId);
+      renderAll();
+    });
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      zoomLevel = Math.min(1.8, +(zoomLevel + 0.15).toFixed(2));
+      applyZoom();
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      zoomLevel = Math.max(0.7, +(zoomLevel - 0.15).toFixed(2));
+      applyZoom();
+    });
+    document.getElementById("zoomResetBtn").addEventListener("click", () => {
+      zoomLevel = 1.0;
+      applyZoom();
+    });
+
+    const tabFlowBtn = document.getElementById("tabFlowBtn");
+    const tabCompareBtn = document.getElementById("tabCompareBtn");
+    const flowSection = document.getElementById("flowSection");
+    const compareSection = document.getElementById("compareSection");
+
+    tabFlowBtn.addEventListener("click", () => {
+      flowSection.classList.remove("hidden");
+      compareSection.classList.add("hidden");
+      tabFlowBtn.classList.add("btn-primary");
+      tabCompareBtn.classList.remove("btn-primary");
+    });
+
+    tabCompareBtn.addEventListener("click", () => {
+      stopAutoPlay();
+      flowSection.classList.add("hidden");
+      compareSection.classList.remove("hidden");
+      tabCompareBtn.classList.add("btn-primary");
+      tabFlowBtn.classList.remove("btn-primary");
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

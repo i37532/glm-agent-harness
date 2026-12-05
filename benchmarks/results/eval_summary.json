@@ -1,0 +1,111 @@
+{
+  "timestamp": "2026-12-01 16:14:06",
+  "token_budget": 4500,
+  "max_steps": 15,
+  "baseline": {
+    "total_cases": 20,
+    "passed_cases": 5,
+    "pass_rate_pct": 25.0,
+    "total_prompt_tokens": 62075,
+    "avg_prompt_tokens": 3103.8,
+    "avg_steps": 5.0,
+    "total_tokens_saved_offload": 0,
+    "total_tokens_saved_compaction": 0,
+    "total_transient_retries": 0,
+    "total_validation_self_heals": 2,
+    "total_loop_interventions": 0,
+    "by_category": {
+      "code_fix": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate_pct": 100.0,
+        "avg_prompt_tokens": 1520.2,
+        "avg_steps": 5.0
+      },
+      "fault_recovery": {
+        "total": 4,
+        "passed": 0,
+        "pass_rate_pct": 0.0,
+        "avg_prompt_tokens": 127.2,
+        "avg_steps": 1.0
+      },
+      "context_overflow": {
+        "total": 4,
+        "passed": 0,
+        "pass_rate_pct": 0.0,
+        "avg_prompt_tokens": 3885.5,
+        "avg_steps": 2.5
+      },
+      "loop_trap": {
+        "total": 4,
+        "passed": 0,
+        "pass_rate_pct": 0.0,
+        "avg_prompt_tokens": 9690.5,
+        "avg_steps": 15.0
+      },
+      "memory_and_security": {
+        "total": 4,
+        "passed": 1,
+        "pass_rate_pct": 25.0,
+        "avg_prompt_tokens": 295.2,
+        "avg_steps": 1.5
+      }
+    }
+  },
+  "enhanced": {
+    "total_cases": 20,
+    "passed_cases": 20,
+    "pass_rate_pct": 100.0,
+    "total_prompt_tokens": 71108,
+    "avg_prompt_tokens": 3555.4,
+    "avg_steps": 4.6,
+    "total_tokens_saved_offload": 29417,
+    "total_tokens_saved_compaction": 4758,
+    "total_transient_retries": 3,
+    "total_validation_self_heals": 2,
+    "total_loop_interventions": 4,
+    "by_category": {
+      "code_fix": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate_pct": 100.0,
+        "avg_prompt_tokens": 1530.2,
+        "avg_steps": 5.0
+      },
+      "fault_recovery": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate_pct": 100.0,
+        "avg_prompt_tokens": 510.8,
+        "avg_steps": 2.5
+      },
+      "context_overflow": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate_pct": 100.0,
+        "avg_prompt_tokens": 13120.5,
+        "avg_steps": 7.25
+      },
+      "loop_trap": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate_pct": 100.0,
+        "avg_prompt_tokens": 2046.2,
+        "avg_steps": 5.75
+      },
+      "memory_and_security": {
+        "total": 4,
+        "passed": 4,
+        "pass_rate_pct": 100.0,
+        "avg_prompt_tokens": 569.2,
+        "avg_steps": 2.5
+      }
+    }
+  },
+  "deltas": {
+    "pass_rate_gain_pct_pts": 75.0,
+    "loop_trap_token_reduction_pct": 78.88,
+    "long_and_loop_prompt_tokens_baseline": 54304,
+    "long_and_loop_prompt_tokens_enhanced": 60667
+  }
+}

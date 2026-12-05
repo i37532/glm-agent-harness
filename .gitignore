@@ -1,0 +1,31 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime state, traces, offloads, and sandbox playgrounds
+.harness_state/
+.playground/
+
+# Environment secrets
+.env
+.env.*
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Personal notes, resumes, and local study/interview materials (kept local only)
+resume_llm/
+*.zip
+*.pdf
+7天速通保姆级实操手册.md
+八股.md
+docs/ZHIPU_7DAY_INTERVIEW_GUIDE.md
+docs/INTERVIEW_CASE_RECURSIVE_OFFLOAD.md
