@@ -2,6 +2,15 @@
 
 面向 **智谱 GLM-5** 及 OpenAI 兼容推理接口（如 vLLM 部署的 `GLM-4-9B`）打造的轻量级自主代码与通用智能体运行时底座（Agent Harness）。项目围绕生产级 Agent 最核心的 **ReAct 主循环调度、工具沙箱容错、双阶段 Context 压缩、AST 代码骨架导航、冲突感知 Memory 与防“假推进”死循环** 六大系统问题构建，支持全离线确定性故障注入评测与真实在线 `GLM-5` 端到端实测对照。
 
+## 目录
+
+- [1. 核心架构与数据流](#1-核心架构与数据流)
+- [2. 模块说明](#2-模块说明)
+- [3. 快速上手与验证命令](#3-快速上手与验证命令)
+- [4. 离线 20 用例确定性基准实测结果](#4-离线-20-用例确定性基准实测结果)
+- [5. 真实在线 GLM-5 实测调优与 A/B 对比战报](#5-真实在线-glm-5-实测调优与-ab-对比战报)
+- [6. 实验过程、工程收获与核心设计复盘 (`notes/`)](#6-实验过程工程收获与核心设计复盘-notes)
+
 ---
 
 ## 1. 核心架构与数据流
@@ -135,3 +144,16 @@ python cli.py \
 
 - **30KB 生产日志定位**：第 1 步触发新版 Stage-1 落盘（单次立省 `3,577` Tokens，0 套娃），第 2 步依据新提示切 `search_text` `1.34 ms` 命中第 321 行错误码，总计 5 步 / `13.7s` / `6,987` Prompt Tokens 完成。
 - **高危命令挂起与跨进程 `--resume` 恢复**：执行 `rm -rf` 指令在第 1 步精准挂起 `PAUSED_FOR_APPROVAL` 并闭合 `tool_call_id` 落盘检查点，人工介入后通过 `--session-id ... --resume` 零 400 报错续跑至 `COMPLETED`。
+
+---
+
+## 6. 实验过程、工程收获与核心设计复盘 (`notes/`)
+
+为了沉淀完整研发思考、排障取证与消融对比过程，本项目在 `notes/` 与 `docs/` 目录下单独维护了工程复盘专栏：
+
+| 文档 / 交互工具 | 核心内容 |
+| :--- | :--- |
+| [notes/01_glm5_recursive_offload_postmortem.md](notes/01_glm5_recursive_offload_postmortem.md) | 真实 `GLM-5` 线上「递归卸载套娃 Bug」排障全过程、4x3 消融论证与工程收获总结 |
+| [notes/02_ast_outline_and_agent_design_faq.md](notes/02_ast_outline_and_agent_design_faq.md) | AST 代码大纲在线 A/B 对比、真实 Trace 观察、Session/Memory/RAG 边界与 6 大核心设计 Q&A |
+| [docs/glm_harness_explorer.html](docs/glm_harness_explorer.html) | 零外部依赖离线交互式架构图推演器（5 大故障场景逐步动画 + 节点源码行号详解） |
+| [docs/recursive_offload_postmortem.html](docs/recursive_offload_postmortem.html) | 递归卸载套娃事故交互式复盘页（真实 `L2: L1:` 样本 + 代码截断盲区 X 光透视图） |
